@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build
+bin/
+obj/
+
+# Images téléversées à l'exécution (liées à la base locale)
+wwwroot/uploads/

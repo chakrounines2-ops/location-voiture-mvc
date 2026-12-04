@@ -1,0 +1,99 @@
+﻿@model IEnumerable<LocationVoitures.Web.Models.Voiture>
+
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+@* Bannière pleine largeur (rendue par _Layout au-dessus du container) *@
+@section Hero {
+    <header class="hero text-white text-center">
+        <h1 class="mb-2">Location Voiture</h1>
+        <p class="mb-4">Louez la voiture qui vous convient !</p>
+        <a href="#catalogue" class="btn btn-light px-4">Voir nos véhicules</a>
+    </header>
+}
+
+<div class="vitrine">
+
+    <section class="text-center mb-5">
+        <h2 class="mb-3">Bienvenue à Location Voiture</h2>
+        <p class="lead">
+            Nous offrons une large gamme de voitures à louer
+            pour tous vos besoins de transport.
+        </p>
+    </section>
+
+    <section id="catalogue" class="mb-5">
+        <h2 class="text-center mb-3">Notre Catalogue</h2>
+        <p class="text-center text-muted mb-4">
+            @Model.Count() véhicule(s) dans notre flotte, dont
+            @Model.Count(v => v.EstDisponible) disponible(s) dès maintenant.
+        </p>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">
+                Aucun véhicule n'est disponible pour le moment. Revenez très bientôt !
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var voiture in Model)
+                {
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm">
+
+                            @* Photo de la catégorie (chargée grâce à Include dans le repository) *@
+                            @if (!string.IsNullOrEmpty(voiture.CategoryVoiture?.ImageUrl))
+                            {
+                                <img src="@voiture.CategoryVoiture.ImageUrl" class="card-img-top" alt="@voiture.Marque @voiture.Modele" />
+                            }
+                            else
+                            {
+                                <div class="card-img-placeholder">🚗</div>
+                            }
+
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                                        @(voiture.CategoryVoiture?.Libelle ?? "Non catégorisée")
+                                    </span>
+                                    @if (voiture.EstDisponible)
+                                    {
+                                        <span class="badge bg-success">✓ Disponible</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">✕ En location</span>
+                                    }
+                                </div>
+
+                                <h4 class="card-title">@voiture.Marque @voiture.Modele</h4>
+
+                                <ul class="list-unstyled text-muted small mb-3">
+                                    <li>Immatriculation : <span class="font-monospace">@voiture.Matricule</span></li>
+                                    <li>Année : @voiture.Annee</li>
+                                </ul>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <span class="prix-jour">@voiture.PrixJour.ToString("N2") <small class="fs-6">TND / jour</small></span>
+                                    @if (voiture.EstDisponible)
+                                    {
+                                        <a asp-controller="Voiture" asp-action="Details" asp-route-id="@voiture.Id" class="btn btn-primary btn-sm">Réserver</a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm" disabled>Indisponible</button>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+</div>
